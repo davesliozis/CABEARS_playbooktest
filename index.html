@@ -25,19 +25,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
 <style>
   :root {
-    --bg:        #0B1628;
-    --card:      #111f38;
-    --card2:     #162542;
-    --maroon:    #8B1A1A;
-    --maroon2:   #a82020;
-    --ice:       #E8F4FF;
-    --ice-dim:   #7a9abf;
-    --amber:     #F5A623;
-    --green:     #27ae60;
-    --green-bg:  #0d2a1a;
-    --red:       #c0392b;
-    --red-bg:    #2a0d0d;
-    --border:    #1e3156;
+    --bg:        #eef5f8;
+    --card:      #ffffff;
+    --card2:     #f6fafc;
+    --maroon:    #234f80;
+    --maroon2:   #173a64;
+    --ice:       #12263b;
+    --ice-dim:   #435a6d;
+    --amber:     #234f80;
+    --green:     #146348;
+    --green-bg:  #e9f6ed;
+    --red:       #a33148;
+    --red-bg:    #fff0f2;
+    --border:    #a9bfcd;
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -226,29 +226,29 @@
     position: relative;
   }
   .option-btn:hover:not(:disabled) {
-    border-color: #3a5a8a;
-    background: #1a2f50;
+    border-color: #315f8b;
+    background: #e5f0f8;
   }
   .option-btn.selected {
     border-color: var(--amber);
     background: #1e2e10;
-    border-color: #4a7cc4;
-    background: #162a48;
+    border-color: #234f80;
+    background: #e2eef9;
   }
   .option-btn.correct {
     border-color: var(--green) !important;
     background: var(--green-bg) !important;
-    color: #6effa8;
+    color: #10553a;
   }
   .option-btn.wrong {
     border-color: var(--red) !important;
     background: var(--red-bg) !important;
-    color: #ff8a80;
+    color: #852538;
   }
   .option-btn.revealed-correct {
     border-color: var(--green) !important;
     background: var(--green-bg) !important;
-    color: #6effa8;
+    color: #10553a;
   }
   .option-btn:disabled { cursor: default; }
 
@@ -276,8 +276,8 @@
     line-height: 1.5;
     font-weight: 500;
   }
-  .feedback.correct { display: block; background: var(--green-bg); border: 1px solid var(--green); color: #6effa8; }
-  .feedback.wrong   { display: block; background: var(--red-bg);   border: 1px solid var(--red);   color: #ff8a80; }
+  .feedback.correct { display: block; background: var(--green-bg); border: 1px solid var(--green); color: #10553a; }
+  .feedback.wrong   { display: block; background: var(--red-bg);   border: 1px solid var(--red);   color: #852538; }
   .feedback strong  { font-family: 'Oswald', sans-serif; font-size: 0.95rem; letter-spacing: 0.5px; }
   .feedback .page-ref {
     display: inline-block;
@@ -286,7 +286,7 @@
     font-family: 'Oswald', sans-serif;
     letter-spacing: 1px;
     text-transform: uppercase;
-    background: rgba(0,0,0,0.25);
+    background: rgba(18,38,59,0.08);
     border-radius: 4px;
     padding: 2px 8px;
     opacity: 0.85;
@@ -317,63 +317,14 @@
     color: #fff;
   }
   .btn-submit:hover:not(:disabled) { background: var(--maroon2); }
-  .btn-submit:disabled { background: #3a2020; color: #7a5050; cursor: default; }
+  .btn-submit:disabled { background: #e7eef2; color: #435a6d; cursor: default; }
   .btn-next {
     background: var(--amber);
-    color: #0B1628;
+    color: #eef5f8;
     display: none;
   }
-  .btn-next:hover { background: #f0b94a; }
+  .btn-next:hover { background: #173a64; }
 
-  .question-card.two-col {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      "left right"
-      "feedback feedback";
-    gap: 0;
-    padding: 0;
-    overflow: hidden;
-  }
-  .question-card.two-col .q-col-left {
-    grid-area: left;
-    background: var(--card);
-    border-right: 1px solid var(--border);
-    padding: 24px 24px 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .question-card.two-col .q-col-right {
-    grid-area: right;
-    background: var(--bg);
-    padding: 16px 16px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-  }
-  .question-card.two-col .two-col-feedback {
-    grid-area: feedback;
-    border-radius: 0 0 12px 12px;
-    margin: 0;
-  }
-  .question-card.two-col .q-page-ref {
-    margin-top: 16px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
-    font-size: 0.78rem;
-    color: var(--ice-dim);
-    font-family: 'Oswald', sans-serif;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-  @media (max-width: 580px) {
-    .question-card.two-col {
-      grid-template-columns: 1fr;
-      grid-template-areas: "left" "right" "feedback";
-    }
-    .question-card.two-col .q-col-left { border-right: none; border-bottom: 1px solid var(--border); }
-  }
   #results-screen {
     display: none;
     text-align: center;
@@ -481,7 +432,7 @@
 
   .btn-game {
     background: var(--amber);
-    color: #0B1628;
+    color: #eef5f8;
     font-family: 'Oswald', sans-serif;
     font-weight: 700;
     font-size: 0.95rem;
@@ -496,7 +447,7 @@
     display: inline-block;
     margin-top: 20px;
   }
-  .btn-game:hover { background: #f0b94a; transform: translateY(-1px); }
+  .btn-game:hover { background: #173a64; transform: translateY(-1px); }
 
   /* ── START SCREEN ── */
   #start-screen {
@@ -599,13 +550,66 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   }
+
+  body { color-scheme: light; background: linear-gradient(180deg, #f7fcff, var(--bg) 430px); }
+  header { border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px #12263b0b; }
+  .bear-icon { background: #e5eff7; border-radius: 8px; padding: 6px; font-size: 1.35rem; }
+  .header-title { letter-spacing: .08em; }
+  .header-sub { letter-spacing: .04em; }
+  #start-screen { padding-top: clamp(28px, 5vw, 62px); }
+  .start-title { font-size: clamp(2.2rem, 6vw, 4rem); letter-spacing: -.045em; text-transform: none; line-height: 1.05; }
+  .start-sub { color: var(--ice-dim); margin-bottom: 8px; font-size: .875rem; }
+  .start-info { font-size: 1rem; margin-bottom: 19px; }
+  .rink-board { height: clamp(72px, 12vw, 110px); max-width: 464px; margin: 0 auto;
+    border: 2px solid #83a4be; border-radius: 36px; position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 50%, transparent 0 24px, #83a4be 25px 26px, transparent 27px),
+      linear-gradient(90deg, transparent 24.5%, #709dbc 25% 25.5%, transparent 26% 49.65%,
+        #b76e79 49.7% 50.3%, transparent 50.35% 74%, #709dbc 74.5% 75%, transparent 75.5%),
+      repeating-linear-gradient(0deg, #f7fcff 0 15px, #e7f0f6 16px, #f7fcff 17px); }
+  .rink-board::before, .rink-board::after { content: ""; position: absolute; top: 15%; bottom: 15%;
+    width: 40px; background:
+      radial-gradient(circle at 50% 23%, transparent 0 9px, #a86c79 10px, transparent 11px),
+      radial-gradient(circle at 50% 77%, transparent 0 9px, #a86c79 10px, transparent 11px); }
+  .rink-board::before { left: 7%; }
+  .rink-board::after { right: 7%; }
+  .quiz-setup { width: min(100%, 464px); text-align: left; padding: clamp(14px, 4vw, 22px);
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 4px 18px #12263b12; }
+  .quiz-setup legend { margin-left: 0; }
+  .quiz-setup select { background: var(--bg); }
+  #round-lengths { justify-content: stretch; margin-bottom: 0; }
+  #round-lengths button { flex: 1 1 auto; padding-inline: 10px; }
+  .btn-start { width: 100%; }
+  .btn-next, .btn-game { color: white; }
+  .progress-fill { background: #315e8d; }
+  .progress-bar { height: 5px; }
+  .question-card, #results-screen .breakdown { box-shadow: 0 4px 18px #12263b10; }
+  .question-text { border-left: 3px solid #a54d53; padding-left: 12px; }
+  .option-btn { font-size: 1rem; min-height: 46px; }
+  .opt-letter { color: #234f80; }
+  .diagram-block { padding: clamp(9px, 3vw, 16px); }
+  .rink-svg { max-width: 100%; }
+  #results-screen { width: min(100%, 760px); }
+  .results-denom { margin: 0 auto 21px; max-width: 500px; padding-bottom: 16px; border-bottom: 2px solid #709dbc; }
+  .missed-review details { border: 1px solid var(--border); }
+  .missed-review .btn-restart { margin: 10px 0; }
+  .btn-restart, .btn-game { max-width: 100%; padding-inline: clamp(12px, 5vw, 34px); }
+  .start-bear { background: transparent; border: none; font-size: 2rem; margin: 0; }
+  @media (max-width: 520px) {
+    header { padding-inline: 12px; }
+    .scoreboard { padding-inline: 7px; }
+    main, .progress-wrap, #results-screen { padding-inline: 14px; }
+    #start-screen { padding-inline: 14px; }
+    .question-card { padding: 17px 13px; }
+  }
 </style>
 </head>
 <body>
 
 <header>
   <div class="header-left">
-    <a onclick="goHome()" style="display:flex;align-items:center;gap:12px;cursor:pointer;text-decoration:none;" title="Return to home">
+    <a href="#" onclick="goHome(); return false;" style="display:flex;align-items:center;gap:12px;cursor:pointer;text-decoration:none;" title="Return to home">
       <span class="bear-icon">🐻</span>
       <div>
         <div class="header-title">Bears Hockey</div>
@@ -622,14 +626,11 @@
 
 <!-- START SCREEN -->
 <main id="start-screen">
-  <div class="start-bear" onclick="playBearSound()" title="Click me!">🐻</div>
-  <div class="start-title">Playbook Quiz</div>
-  <div class="start-sub">2026–27 Season · Test Your Hockey IQ</div>
-  <p class="start-info">
-    Multiple-choice questions covering every section of the Bears playbook —
-    key terms, offensive and defensive zones, forechecks, special teams,
-    zone diagrams, face-off plays, team culture, and game situations. One question at a time. Submit your answer to see if you're right.
-  </p>
+  <button class="start-bear" type="button" onclick="playBearSound()" aria-label="Play bear sound">🐻</button>
+  <p class="start-sub">2026–27 Season</p>
+  <h1 class="start-title">Playbook Quiz</h1>
+  <p class="start-info">Practice a topic or take a mixed round.</p>
+  <div class="rink-board" aria-hidden="true"></div>
   <div class="quiz-setup">
     <label for="quiz-topic">Topic</label>
     <select id="quiz-topic"><option value="">All topics</option></select>
@@ -2010,7 +2011,7 @@ function showResults() {
 
   // Inject letter grade into the score display
   document.getElementById("results-score").innerHTML =
-    `${score} <span style="font-size:2.5rem;color:${score>=aMin?'#27ae60':score>=bMin?'#4a8aff':score>=cMin?'var(--amber)':score>=dMin?'#e67e22':'var(--red)'}">  ${letter}</span>`;
+    `${score} <span style="font-size:2.5rem;color:${score>=aMin?'#146348':score>=bMin?'#234f80':score>=cMin?'#624b20':score>=dMin?'#814818':'var(--red)'}">  ${letter}</span>`;
 
   document.getElementById("results-title").textContent = title;
   document.getElementById("results-grade").innerHTML = grade;
