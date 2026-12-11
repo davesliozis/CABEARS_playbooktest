@@ -9,7 +9,7 @@
 
 <!-- OpenGraph / link preview -->
 <meta property="og:title"       content="Bears Hockey — Playbook Quiz"/>
-<meta property="og:description" content="Test your Bears Hockey IQ — 80 questions covering the full 2026-27 playbook and face-off systems."/>
+<meta property="og:description" content="Test your Bears Hockey IQ — 90 questions on Bears Hockey systems, face-offs, and game situations."/>
 <meta property="og:image"       content="https://davesliozis.github.io/CABEARS_playbooktest/bears_quiz_header.png"/>
 <meta property="og:image:width" content="870"/>
 <meta property="og:image:height" content="547"/>
@@ -19,7 +19,7 @@
 <!-- Twitter / iMessage fallback -->
 <meta name="twitter:card"        content="summary_large_image"/>
 <meta name="twitter:title"       content="Bears Hockey — Playbook Quiz"/>
-<meta name="twitter:description" content="Test your Bears Hockey IQ — 80 questions covering the full 2026-27 playbook and face-off systems."/>
+<meta name="twitter:description" content="Test your Bears Hockey IQ — 90 questions on Bears Hockey systems, face-offs, and game situations."/>
 <meta name="twitter:image"       content="https://davesliozis.github.io/CABEARS_playbooktest/bears_quiz_header.png"/>
 
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
@@ -577,6 +577,28 @@
     .results-score-big { font-size: 3.5rem; }
     header { min-height: 56px; }
   }
+  .quiz-setup { width: min(100%, 420px); margin: 1.5rem auto 0; }
+  .quiz-setup label, .quiz-setup legend { font-weight: 600; }
+  .quiz-setup fieldset { border: 0; padding: 0; margin: 1rem 0 0; min-width: 0; }
+  .quiz-setup legend { margin: 0 auto .65rem; }
+  .quiz-setup select { display: block; width: 100%; margin: .5rem auto 0;
+    padding: .7rem; min-height: 44px; border: 1px solid var(--ice-dim); border-radius: 8px;
+    background: var(--card); color: var(--ice); font: inherit; }
+  #round-lengths { flex-wrap: wrap; gap: .5rem; }
+  #round-lengths button { min-height: 44px; }
+  .setup-note { color: var(--ice-dim); font-size: .9rem; margin: .75rem 0 1rem; }
+  h2.question-text, h2.results-title { margin-top: 0; }
+  .missed-review { margin: 1.5rem auto; text-align: left; max-width: 44rem; }
+  .missed-review details { background: var(--card); border-radius: 8px;
+    margin: .6rem 0; padding: .65rem 1rem; }
+  .missed-review summary { cursor: pointer; padding: .5rem 0; }
+  .missed-review p { margin: .5rem 0; }
+  button:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible {
+    outline: 2px solid var(--amber); outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
 </style>
 </head>
 <body>
@@ -606,16 +628,18 @@
   <p class="start-info">
     Multiple-choice questions covering every section of the Bears playbook —
     key terms, offensive and defensive zones, forechecks, special teams,
-    zone diagrams, face-off plays, and team culture. One question at a time. Submit your answer to see if you're right.
+    zone diagrams, face-off plays, team culture, and game situations. One question at a time. Submit your answer to see if you're right.
   </p>
-  <div style="font-family:'Oswald',sans-serif;font-size:0.9rem;letter-spacing:2px;text-transform:uppercase;color:var(--ice-dim);margin-bottom:6px;">Choose Your Quiz Length</div>
-  <div style="font-family:'Oswald',sans-serif;font-size:0.7rem;letter-spacing:1px;text-transform:uppercase;color:var(--ice-dim);margin-bottom:10px;">(20 and 40 question quizzes created randomly each time)</div>
-  <div class="length-selector">
-    <button class="length-btn selected" id="len-20" onclick="setLength(20)">20 Questions</button>
-    <button class="length-btn" id="len-40" onclick="setLength(40)">40 Questions</button>
-    <button class="length-btn" id="len-80" onclick="setLength(80)">All 80 Questions</button>
+  <div class="quiz-setup">
+    <label for="quiz-topic">Topic</label>
+    <select id="quiz-topic"><option value="">All topics</option></select>
+    <fieldset>
+      <legend>Round length</legend>
+      <div class="length-selector" id="round-lengths"></div>
+    </fieldset>
+    <p class="setup-note" id="setup-note" aria-live="polite"></p>
+    <button class="btn-start" id="btn-start-quiz" onclick="startQuiz()">Start Quiz</button>
   </div>
-  <button class="btn-start" id="btn-start-quiz" onclick="startQuiz()" onmouseenter="this.textContent='LET\'S GOOOO!'" onmouseleave="this.textContent='Start Quiz'">Start Quiz</button>
 </main>
 
 <!-- BEAR SOUND (hidden, audio only) -->
@@ -650,12 +674,13 @@
 <!-- RESULTS SCREEN -->
 <div id="results-screen">
   <div class="results-bear">🏒</div>
-  <div class="results-title" id="results-title">Final Score</div>
+  <h2 class="results-title" id="results-title" tabindex="-1">Final Score</h2>
   <div class="results-score-big" id="results-score">0</div>
   <div class="results-denom" id="results-denom">out of 0 questions</div>
   <div class="results-grade" id="results-grade"></div>
   <div class="breakdown" id="breakdown"></div>
-  <button class="btn-restart" onclick="restartQuiz()">↺ Try Again</button>
+  <div id="missed-review" class="missed-review" hidden></div>
+  <button class="btn-restart" onclick="restartQuiz()">Choose a Round</button>
   <br>
   <a class="btn-email" id="btn-email" href="#">✉ Email My Results</a>
   <br>
@@ -1736,6 +1761,16 @@ const QUESTIONS = [
     ],
     explanation: "Pony Draw: the Center MUST stay behind in case the play is not successful, and will become F3 down the ice if the play IS successful. If it fails, the Center must cover his man as the team aggressively leaves the zone with at least one forward.", page: 12
   },
+  {"category":"Game Situations","question":"On Big Papa, the outside forward reaches the middle and nobody steps up. What’s the next play?","options":[{"text":"Take the open shot","correct":true},{"text":"Force the pass to the center","correct":false},{"text":"Circle back to the blue line","correct":false},{"text":"Send the puck behind the net","correct":false}],"explanation":"The outside forward shoots if the lane stays open. The center’s one-timer is an option when coverage commits to the puck carrier.","page":3,"source":"Face-Offs"},
+  {"category":"Game Situations","question":"After a lost neutral-zone draw, F1 has angled the puck carrier outside. What should F2 do?","options":[{"text":"Trail and engage the defenseman before the red line","correct":true},{"text":"Cross in front of F1 to pressure immediately","correct":false},{"text":"Drop to the Bears’ blue line","correct":false},{"text":"Double-team the opposing center","correct":false}],"explanation":"F2 trails and applies pressure before the opponent can gain the red line for a dump-in.","page":5,"source":"Face-Offs"},
+  {"category":"Game Situations","question":"On Hollywood, D2 is skating behind the net. You’re D1. How do you sell the play?","options":[{"text":"Skate hard to the opposite corner and call for the puck","correct":true},{"text":"Wait at the crease for the pass","correct":false},{"text":"Race to the strong-side hashmarks","correct":false},{"text":"Follow D2 behind the net","correct":false}],"explanation":"D1 acts as a decoy while D2 plays the puck toward the strong-side hashmarks for F1.","page":7,"source":"Face-Offs"},
+  {"category":"Game Situations","question":"On Wide Out, F2 catches the first pass and drives down the wall. Where does F1 go?","options":[{"text":"Accelerate between the opposing defensemen","correct":true},{"text":"Follow F2 up the same wall","correct":false},{"text":"Stay back as F3","correct":false},{"text":"Swing back toward D1","correct":false}],"explanation":"F1 takes the inside lane in support and the center stays back as F3.","page":10,"source":"Face-Offs"},
+  {"category":"Game Situations","question":"On Pony, the flipped puck gets past the defenseman at the boards. You’re F2. What’s your job?","options":[{"text":"Sprint between the defensemen to recover it","correct":true},{"text":"Stay back as F3","correct":false},{"text":"Follow F1 along the boards","correct":false},{"text":"Cover the Bears’ crease","correct":false}],"explanation":"F1 pressures along the wall. F2 takes the inside route to the loose puck.","page":12,"source":"Face-Offs"},
+  {"category":"Game Situations","question":"You’re a defenseman in your own zone and carrying the puck up ice would create a 4-on-3. What does the playbook favor?","options":[{"text":"Take the chance to create the odd-player rush","correct":true},{"text":"Wait until the forwards cross center","correct":false},{"text":"Carry only if you can dump straight to the corner","correct":false},{"text":"Wait for all five opponents to get behind the puck","correct":false}],"explanation":"The first decision is whether skating the puck up creates a numbers advantage.","page":38,"source":"2025–26 Bears Playbook"},
+  {"category":"Game Situations","question":"You’ve just crossed the offensive blue line as a defenseman. The middle looks open, but a backchecker is closing fast. What’s your read?","options":[{"text":"Stay outside while the backchecker can disrupt the cut","correct":true},{"text":"Cut inside immediately","correct":false},{"text":"Slow down in the middle","correct":false},{"text":"Skate behind the net to reset","correct":false}],"explanation":"The cut to the middle requires room in the corridor and enough space to avoid backpressure.","page":39,"source":"2025–26 Bears Playbook"},
+  {"category":"Game Situations","question":"You finish a shooting drill and the next group is ready. What habit do you practice as you leave?","options":[{"text":"Backcheck for a few strides","correct":true},{"text":"Coast to the line watching your shot","correct":false},{"text":"Wait in the corner for a pass","correct":false},{"text":"Skate to the offensive blue line and stop","correct":false}],"explanation":"Backchecking out of the drill trains the first reaction to a change of possession.","page":40,"source":"2025–26 Bears Playbook"},
+  {"category":"Game Situations","question":"At the offensive blue line, a teammate is about to pass to you. How can you create more room to shoot?","options":[{"text":"Take a step into a better passing lane before the puck arrives","correct":true},{"text":"Stay planted until the puck arrives","correct":false},{"text":"Skate toward your teammate in the same lane","correct":false},{"text":"Turn away before the pass","correct":false}],"explanation":"Moving before the pass arrives can create the space you need to get a shot away.","page":41,"source":"2025–26 Bears Playbook"},
+  {"category":"Game Situations","question":"You’re waiting in line during practice. How can you train puck control while staying aware of the drill?","options":[{"text":"Stickhandle while watching the drill","correct":true},{"text":"Watch the puck on your stick the whole time","correct":false},{"text":"Join the active drill out of turn","correct":false},{"text":"Wait with the puck still until your turn","correct":false}],"explanation":"The playbook uses waiting time to practice puck control while watching what’s happening around you.","page":40,"source":"2025–26 Bears Playbook"},
 ];
 
 
@@ -1747,13 +1782,40 @@ let selectedIdx = null;
 let submitted = false;
 let categoryStats = {};
 let quizLength = 20;
+let missedQuestions = [];
 
-function setLength(n) {
-  quizLength = n;
-  [20, 40, 80].forEach(function(l) {
-    var btn = document.getElementById('len-' + l);
-    if (btn) btn.classList.toggle('selected', l === n);
+function getQuestionPool() {
+  const topic = document.getElementById("quiz-topic").value;
+  return topic ? QUESTIONS.filter(q => q.category === topic) : QUESTIONS;
+}
+
+function renderRoundLengths() {
+  const total = getQuestionPool().length;
+  const lengths = [10, 20, 40].filter(length => length < total);
+  lengths.push(total);
+  const buttons = document.getElementById("round-lengths");
+  buttons.replaceChildren();
+  lengths.forEach(length => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "length-btn";
+    button.dataset.length = length;
+    button.textContent = length === total ? `All ${total}` : String(length);
+    button.onclick = () => setLength(length);
+    buttons.append(button);
   });
+  setLength(lengths.includes(quizLength) ? quizLength : total);
+}
+
+function setLength(length) {
+  quizLength = length;
+  document.querySelectorAll("#round-lengths button").forEach(button => {
+    const active = Number(button.dataset.length) === length;
+    button.classList.toggle("selected", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  document.getElementById("setup-note").textContent =
+    `${length} questions · Feedback after each answer`;
 }
 
 function shuffle(arr) {
@@ -1766,11 +1828,18 @@ function shuffle(arr) {
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
 (function init() {
+  const topic = document.getElementById("quiz-topic");
+  const categories = [...new Set(QUESTIONS.map(q => q.category))].sort();
+  categories.forEach(category => topic.add(new Option(category, category)));
+  topic.addEventListener("change", renderRoundLengths);
+  renderRoundLengths();
   document.getElementById("total-display").textContent = QUESTIONS.length;
 })();
 
-function startQuiz() {
-  questions = shuffle([...QUESTIONS]).slice(0, quizLength);
+function startQuiz(pool = getQuestionPool(), length = quizLength) {
+  if (!pool.length) return;
+  questions = shuffle([...pool]).slice(0, length);
+  missedQuestions = [];
   current = 0;
   score = 0;
   selectedIdx = null;
@@ -1784,18 +1853,11 @@ function startQuiz() {
   document.getElementById("score-display").textContent = "0";
   document.getElementById("total-display").textContent = questions.length;
 
-  // Disable the start button so it can't be double-clicked during the rain
-  const startBtn = document.getElementById("btn-start-quiz");
-  if (startBtn) startBtn.disabled = true;
-
-  fireConfetti(function() {
-    if (startBtn) startBtn.disabled = false;
-    document.getElementById("start-screen").style.display = "none";
-    document.getElementById("results-screen").style.display = "none";
-    document.getElementById("quiz-screen").style.display = "block";
-    document.getElementById("scoreboard").style.display = "flex";
-    renderQuestion();
-  });
+  document.getElementById("start-screen").style.display = "none";
+  document.getElementById("results-screen").style.display = "none";
+  document.getElementById("quiz-screen").style.display = "block";
+  document.getElementById("scoreboard").style.display = "flex";
+  renderQuestion();
 }
 
 function renderQuestion() {
@@ -1809,71 +1871,31 @@ function renderQuestion() {
   document.getElementById("q-label").textContent = `Question ${current + 1}`;
   document.getElementById("q-of").textContent = `of ${questions.length}`;
 
-  // Randomly choose layout — 50/50, but always single-col if question has a diagram
-  const useTwoCol = !q.diagram && Math.random() < 0.5;
-
-  // shuffle options
-  const opts = shuffle(q.options.map((o, i) => ({ ...o, origIdx: i })));
-  const letters = ["A", "B", "C", "D", "E"];
-
-  function buildOptionButtons(container) {
-    container.innerHTML = "";
-    opts.forEach((opt, idx) => {
-      const btn = document.createElement("button");
-      btn.className = "option-btn";
-      btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${opt.text}</span>`;
-      btn.dataset.correct = opt.correct;
-      btn.onclick = () => selectOption(idx);
-      container.appendChild(btn);
-    });
-  }
-
+  const options = shuffle([...q.options]);
   const card = document.getElementById("question-card");
-  const catBadge = document.getElementById("q-category");
-  catBadge.textContent = q.category;
+  document.getElementById("q-category").textContent = q.category;
+  card.innerHTML = `
+    <h2 class="question-text" id="q-text" tabindex="-1">${q.question}</h2>
+    ${q.diagram ? `<div class="diagram-block"><div class="diagram-title">Reference Diagram</div>${q.diagram}</div>` : ""}
+    <div class="options" id="options-list" role="group" aria-labelledby="q-text"></div>
+    <div class="feedback" id="feedback" tabindex="-1"></div>
+    <div class="btn-row">
+      <button class="btn btn-submit" id="btn-submit" onclick="submitAnswer()" disabled>Submit</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQuestion()" style="display:none;">Next Question →</button>
+    </div>
+  `;
 
-  if (useTwoCol) {
-    card.className = "question-card two-col";
-    card.innerHTML = `
-      <div class="q-col-left">
-        <div class="question-text" id="q-text">${q.question}</div>
-        <div class="q-page-ref">${q.page ? `📖 Playbook page ${q.page}` : ''}</div>
-      </div>
-      <div class="q-col-right">
-        <div class="options" id="options-list"></div>
-        <div class="btn-row">
-          <button class="btn btn-submit" id="btn-submit" onclick="submitAnswer()" disabled>Submit</button>
-          <button class="btn btn-next" id="btn-next" onclick="nextQuestion()" style="display:none;">Next Question →</button>
-        </div>
-      </div>
-      <div class="feedback two-col-feedback" id="feedback"></div>
-    `;
-  } else {
-    card.className = "question-card";
-    card.innerHTML = `
-      <div class="question-text" id="q-text">${q.question}</div>
-      <div id="diagram-area"></div>
-      <div class="options" id="options-list"></div>
-      <div class="feedback" id="feedback"></div>
-      <div class="btn-row">
-        <button class="btn btn-submit" id="btn-submit" onclick="submitAnswer()" disabled>Submit</button>
-        <button class="btn btn-next" id="btn-next" onclick="nextQuestion()" style="display:none;">Next Question →</button>
-      </div>
-    `;
-    // diagram (single-col only)
-    const dArea = document.getElementById("diagram-area");
-    if (q.diagram) {
-      dArea.innerHTML = `<div class="diagram-block"><div class="diagram-title">📊 Reference Diagram</div>${q.diagram}</div>`;
-    }
-  }
-
-  // Build option buttons
-  buildOptionButtons(document.getElementById("options-list"));
-
-  // re-animate card
-  card.style.animation = "none";
-  void card.offsetWidth;
-  card.style.animation = "slideIn 0.3s ease";
+  const list = document.getElementById("options-list");
+  options.forEach((option, index) => {
+    const button = document.createElement("button");
+    button.className = "option-btn";
+    button.innerHTML = `<span class="opt-letter">${String.fromCharCode(65 + index)}</span><span>${option.text}</span>`;
+    button.dataset.correct = option.correct;
+    button.setAttribute("aria-pressed", "false");
+    button.onclick = () => selectOption(index);
+    list.appendChild(button);
+  });
+  document.getElementById("q-text").focus();
 }
 
 function selectOption(idx) {
@@ -1882,6 +1904,7 @@ function selectOption(idx) {
   const btns = document.querySelectorAll(".option-btn");
   btns.forEach((b, i) => {
     b.classList.toggle("selected", i === idx);
+    b.setAttribute("aria-pressed", String(i === idx));
   });
   const submitBtn = document.getElementById("btn-submit");
   if (submitBtn) submitBtn.disabled = false;
@@ -1917,20 +1940,25 @@ function submitAnswer() {
     void sb.offsetWidth;
     sb.classList.add("flash");
     fb.className = "feedback correct";
-    fb.innerHTML = `<strong>✓ Correct!</strong> ${q.explanation}${q.page ? `<br><span class="page-ref">📖 Playbook page ${q.page}</span>` : ''}`;
-    fireConfetti();
+    fb.innerHTML = `<strong>✓ Correct!</strong> ${q.explanation}${q.page ? `<br><span class="page-ref">📖 ${pageReference(q)}</span>` : ''}`;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) fireConfetti();
   } else {
+    missedQuestions.push(q);
     fb.className = "feedback wrong";
-    fb.innerHTML = `<strong>✗ Incorrect.</strong> ${q.explanation}${q.page ? `<br><span class="page-ref">📖 Playbook page ${q.page}</span>` : ''}`;
+    fb.innerHTML = `<strong>✗ Incorrect.</strong> ${q.explanation}${q.page ? `<br><span class="page-ref">📖 ${pageReference(q)}</span>` : ''}`;
   }
 
   document.getElementById("btn-submit").style.display = "none";
   document.getElementById("btn-next").style.display = "inline-block";
   document.getElementById("btn-next").textContent =
     current + 1 < questions.length ? "Next Question →" : "See Results";
+  document.getElementById("progress-fill").style.width =
+    `${Math.round((current + 1) / questions.length * 100)}%`;
+  fb.focus();
 }
 
 function nextQuestion() {
+  if (!submitted || current >= questions.length) return;
   current++;
   if (current >= questions.length) {
     showResults();
@@ -1961,7 +1989,7 @@ function showResults() {
     letter = "A";
     title = score === total ? "Perfect Score!" : "Outstanding!";
     grade = '🏆 <span>' + (score === total ? "Flawless. Elite Hockey IQ — you know this playbook cold." : "Excellent playbook knowledge. You're ready to lead on the ice.") + '</span>';
-    if (score === total) setTimeout(firePerfectConfetti, 400);
+    if (score === total && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(firePerfectConfetti, 400);
   } else if (score >= bMin) {
     letter = "B";
     title = "Solid Work!";
@@ -2001,6 +2029,9 @@ function showResults() {
       bd.appendChild(row);
     });
 
+  renderMissedReview();
+  document.getElementById("results-title").focus();
+
   // Build mailto link
   const subject = encodeURIComponent(`Bears Hockey Playbook Quiz — ${letter} (${score}/${total}, ${pct}%)`);
   const gradeText = score>=aMin ? (score===total ? "Flawless. Elite Hockey IQ." : "Outstanding — excellent playbook knowledge.") :
@@ -2022,8 +2053,46 @@ function showResults() {
       body += `${cat}${pad}${s.correct}/${s.total}${perfect}\n`;
     });
   body += `\n${'='.repeat(46)}\n`;
-  body += `Bears Hockey · 2026-27 Season · 070126v5`;
+  body += `Bears Hockey · 2026-27 Season`;
   document.getElementById("btn-email").href = `mailto:?subject=${subject}&body=${encodeURIComponent(body)}`;
+}
+
+function pageReference(q) {
+  return `${q.source || (q.category === "Face-Offs" ? "Face-Offs" : "Playbook")} page ${q.page}`;
+}
+
+function renderMissedReview() {
+  const review = document.getElementById("missed-review");
+  review.replaceChildren();
+  review.hidden = missedQuestions.length === 0;
+  if (review.hidden) return;
+
+  const heading = document.createElement("h3");
+  heading.textContent = `Missed Questions (${missedQuestions.length})`;
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.className = "btn-restart";
+  retry.textContent = "Retry Missed Questions";
+  retry.onclick = () => startQuiz(missedQuestions, missedQuestions.length);
+  review.append(heading, retry);
+
+  missedQuestions.forEach(q => {
+    const item = document.createElement("details");
+    const prompt = document.createElement("summary");
+    prompt.textContent = q.question;
+    const answer = document.createElement("p");
+    answer.innerHTML = `<strong>Correct answer:</strong> ${q.options.find(option => option.correct).text}`;
+    const explanation = document.createElement("p");
+    explanation.innerHTML = q.explanation;
+    item.append(prompt, answer, explanation);
+    if (q.page) {
+      const page = document.createElement("p");
+      page.className = "page-ref";
+      page.textContent = pageReference(q);
+      item.append(page);
+    }
+    review.append(item);
+  });
 }
 
 function restartQuiz() {
@@ -2101,6 +2170,5 @@ function spawnBear() {
   100% { top: 105vh; opacity: 0; }
 }
 </style>
-<div style="position:fixed;bottom:10px;right:14px;font-family:'Inter',sans-serif;font-size:0.65rem;color:#2a3f5f;pointer-events:none;user-select:none;z-index:999;">070126v5</div>
 </body>
 </html>
